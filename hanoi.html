@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tower of Hanoi</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .container {
+      max-width: 900px;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    h1 {
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+      background: linear-gradient(to right, #ff7e5f, #feb47b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .game-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 15px;
+      border-radius: 10px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 25px;
+    }
+    button {
+      background: linear-gradient(to right, #4A00E0, #8E2DE2);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+    }
+    button:active { transform: translateY(1px); }
+    button:disabled {
+      background: #555;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    .disk-selector {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    select, input {
+      padding: 10px 15px;
+      border-radius: 50px;
+      border: none;
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 1rem;
+    }
+    .game-area {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 30px;
+      position: relative;
+      height: 300px;
+    }
+    .tower {
+      width: 30%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    .tower-base {
+      width: 100%;
+      height: 20px;
+      background: linear-gradient(to bottom, #8B4513, #A0522D);
+      border-radius: 10px;
+      position: absolute;
+      bottom: 0;
+    }
+    .tower-rod {
+      width: 15px;
+      height: 250px;
+      background: linear-gradient(to right, #696969, #A9A9A9, #696969);
+      border-radius: 10px 10px 0 0;
+      position: absolute;
+      bottom: 20px;
+      z-index: 1;
+    }
+    .disks-container {
+      position: absolute;
+      bottom: 20px;
+      width: 100%;
+      display: flex;
+      flex-direction: column-reverse; /* FIX: Changed from column to column-reverse */
+      align-items: center;
+      z-index: 2;
+      padding-bottom: 10px;
+    }
+    .disk {
+      height: 25px;
+      margin: 2px 0;
+      border-radius: 15px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #000;
+      font-weight: bold;
+      text-shadow: 0 0 2px white;
+      box-shadow: 0 3px 5px rgba(0, 0, 0, 0.3);
+    }
+    .selected {
+      box-shadow: 0 0 15px gold;
+      animation: pulse 1s infinite alternate;
+    }
+    @keyframes pulse {
+        from { transform: scale(1.0); }
+        to { transform: scale(1.05); }
+    }
+    .message {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: bold;
+      margin: 20px 0;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .passed { color: #4CAF50; text-shadow: 0 0 10px rgba(76, 175, 80, 0.7); }
+    .failed { color: #F44336; text-shadow: 0 0 10px rgba(244, 67, 54, 0.7); }
+    .move-counter {
+      font-size: 1.5rem;
+      font-weight: bold;
+      text-align: center;
+      margin: 15px 0;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 10px;
+      border-radius: 10px;
+    }
+    .rules {
+      margin-top: 30px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 10px;
+    }
+    .rules h2 { margin-bottom: 10px; color: #fdbb2d; }
+    .rules ul { padding-left: 20px; }
+    .rules li { margin-bottom: 8px; line-height: 1.5; }
+    @media (max-width: 768px) {
+      .game-area { height: 250px; }
+      .tower-rod { height: 200px; }
+      h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>TOWER OF HANOI</h1>
+      <p>Move all disks from the left tower to the right tower</p>
+    </header>
+
+    <div class="game-info">
+      <div class="disk-selector">
+        <label for="disk-count">Number of Disks:</label>
+        <select id="disk-count">
+          <option value="3">3 Disks</option>
+          <option value="4" selected>4 Disks</option>
+          <option value="5">5 Disks</option>
+          <option value="6">6 Disks</option>
+          <option value="7">7 Disks</option>
+          <option value="8">8 Disks</option>
+          <option value="9">9 Disks</option>
+          <option value="10">10 Disks</option>
+          <option value="random">Random (3-10)</option>
+        </select>
+        <button id="start-btn">Start Game</button>
+      </div>
+    </div>
+
+    <div class="move-counter">
+      Moves: <span id="moves">0</span> / <span id="min-moves">15</span>
+    </div>
+
+    <div class="controls">
+      <button id="hint-btn">Hint</button>
+      <button id="undo-btn" disabled>Undo</button>
+      <button id="reset-btn">Reset</button>
+      <button id="solve-btn">Show Solution</button>
+    </div>
+
+    <div class="message" id="message"></div>
+
+    <div class="game-area">
+      <div class="tower" id="tower-0">
+        <div class="tower-rod"></div>
+        <div class="tower-base"></div>
+        <div class="disks-container"></div>
+      </div>
+
+      <div class="tower" id="tower-1">
+        <div class="tower-rod"></div>
+        <div class="tower-base"></div>
+        <div class="disks-container"></div>
+      </div>
+
+      <div class="tower" id="tower-2">
+        <div class="tower-rod"></div>
+        <div class="tower-base"></div>
+        <div class="disks-container"></div>
+      </div>
+    </div>
+
+    <div class="rules">
+      <h2>Game Rules</h2>
+      <ul>
+        <li>Move all disks from the left tower to the right tower</li>
+        <li>Only one disk can be moved at a time</li>
+        <li>You can only move the top disk from any tower</li>
+        <li>A larger disk cannot be placed on top of a smaller disk</li>
+        <li>Complete the puzzle in the minimum number of moves to win</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // Game state variables
+    let towers = [[], [], []];
+    let selectedTower = null;
+    let moveCount = 0;
+    let minMoves = 0;
+    let gameActive = false;
+    let moveHistory = [];
+    let diskCount = 4;
+    let solving = false;
+    let solveMoves = [];
+
+    // DOM elements
+    const towersElements = [
+        document.getElementById('tower-0'),
+        document.getElementById('tower-1'),
+        document.getElementById('tower-2')
+    ];
+    const movesElement = document.getElementById('moves');
+    const minMovesElement = document.getElementById('min-moves');
+    const messageElement = document.getElementById('message');
+    const diskCountSelect = document.getElementById('disk-count');
+    const startBtn = document.getElementById('start-btn');
+    const hintBtn = document.getElementById('hint-btn');
+    const undoBtn = document.getElementById('undo-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const solveBtn = document.getElementById('solve-btn');
+
+    // Initialize game
+    function initGame() {
+      if (solving) return;
+      
+      const diskCountValue = diskCountSelect.value;
+      if (diskCountValue === 'random') {
+        diskCount = Math.floor(Math.random() * 8) + 3;
+      } else {
+        diskCount = parseInt(diskCountValue);
+      }
+
+      minMoves = Math.pow(2, diskCount) - 1;
+      minMovesElement.textContent = minMoves;
+
+      towers = [[], [], []];
+      selectedTower = null;
+      moveCount = 0;
+      movesElement.textContent = moveCount;
+      moveHistory = [];
+      gameActive = true;
+      messageElement.textContent = '';
+      messageElement.className = 'message';
+
+      towersElements.forEach(tower => {
+        const disksContainer = tower.querySelector('.disks-container');
+        disksContainer.innerHTML = '';
+      });
+
+      // Populate disks from largest to smallest for proper visual stacking
+      for (let i = diskCount; i >= 1; i--) {
+        const disk = document.createElement('div');
+        disk.className = 'disk';
+        disk.style.width = `${i * 25 + 30}px`;
+        disk.style.backgroundColor = getDiskColor(i);
+        disk.textContent = i;
+        disk.setAttribute('data-size', i);
+        towersElements[0].querySelector('.disks-container').appendChild(disk);
+        towers[0].push(i);
+      }
+
+      undoBtn.disabled = true;
+      hintBtn.disabled = false;
+      solveBtn.disabled = false;
+      resetBtn.disabled = false;
+    }
+
+    function getDiskColor(size) {
+      const colors = [
+        '#FF5252', '#FF4081', '#E040FB', '#7C4DFF',
+        '#536DFE', '#448AFF', '#40C4FF', '#18FFFF',
+        '#64FFDA', '#69F0AE', '#B2FF59', '#EEFF41'
+      ];
+      return colors[size % colors.length];
+    }
+    
+    // Logic to handle click on a tower
+    function selectTower(towerIndex) {
+      if (!gameActive || solving) return;
+
+      const disksContainer = towersElements[towerIndex].querySelector('.disks-container');
+      
+      if (selectedTower === null) {
+        if (towers[towerIndex].length > 0) {
+          selectedTower = towerIndex;
+          highlightTower(towerIndex, true);
+        }
+      } else {
+        if (selectedTower === towerIndex) {
+          highlightTower(towerIndex, false);
+          selectedTower = null;
+        } else {
+          if (isValidMove(selectedTower, towerIndex)) {
+            moveDisk(selectedTower, towerIndex);
+          }
+          highlightTower(selectedTower, false);
+          selectedTower = null;
+        }
+      }
+    }
+
+    function isValidMove(fromTower, toTower) {
+      if (towers[fromTower].length === 0) return false;
+      const diskSize = towers[fromTower][towers[fromTower].length - 1];
+      if (towers[toTower].length === 0) return true;
+      const topDiskSize = towers[toTower][towers[toTower].length - 1];
+      return diskSize < topDiskSize;
+    }
+
+    function moveDisk(fromTower, toTower) {
+      if (!isValidMove(fromTower, toTower)) {
+        const disks = towersElements[fromTower].querySelector('.disks-container').children;
+        if (disks.length > 0) {
+          disks[disks.length - 1].classList.add('shake');
+          setTimeout(() => disks[disks.length - 1].classList.remove('shake'), 400);
+        }
+        return;
+      }
+
+      const diskSize = towers[fromTower].pop();
+      towers[toTower].push(diskSize);
+
+      const fromContainer = towersElements[fromTower].querySelector('.disks-container');
+      const toContainer = towersElements[toTower].querySelector('.disks-container');
+      const diskElement = fromContainer.lastChild;
+      
+      fromContainer.removeChild(diskElement);
+      toContainer.appendChild(diskElement);
+
+      moveCount++;
+      movesElement.textContent = moveCount;
+      moveHistory.push({from: fromTower, to: toTower});
+      undoBtn.disabled = false;
+      checkWin();
+    }
+
+    function highlightTower(towerIndex, highlight) {
+      const disks = towersElements[towerIndex].querySelector('.disks-container').children;
+      if (disks.length > 0) {
+        const topDisk = disks[disks.length - 1];
+        if (highlight) {
+          topDisk.classList.add('selected');
+        } else {
+          topDisk.classList.remove('selected');
+        }
+      }
+    }
+    
+    function checkWin() {
+      if (towers[2].length === diskCount) {
+        gameActive = false;
+        solving = false;
+        let messageText = '';
+        if (moveCount === minMoves) {
+          messageText = 'PASSED! Perfect solution!';
+          messageElement.className = 'message passed';
+        } else if (moveCount > minMoves) {
+          messageText = `You completed it in ${moveCount} moves. The optimal is ${minMoves}.`;
+          messageElement.className = 'message failed';
+        } else {
+          // This case should be impossible in a valid game of Hanoi
+          messageText = 'You completed it in fewer moves than optimal! How did you do that?';
+          messageElement.className = 'message passed';
+        }
+        messageElement.textContent = messageText;
+        hintBtn.disabled = true;
+        solveBtn.disabled = true;
+      }
+    }
+
+    function provideHint() {
+      if (!gameActive || solving) return;
+      for (let from = 0; from < 3; from++) {
+        for (let to = 0; to < 3; to++) {
+          if (from !== to && isValidMove(from, to)) {
+            highlightTower(from, true);
+            setTimeout(() => {
+              if (selectedTower !== from) highlightTower(from, false);
+            }, 1000);
+            return;
+          }
+        }
+      }
+    }
+
+    function undoMove() {
+      if (moveHistory.length === 0 || !gameActive || solving) return;
+      const lastMove = moveHistory.pop();
+      const diskSize = towers[lastMove.to].pop();
+      towers[lastMove.from].push(diskSize);
+      
+      const fromContainer = towersElements[lastMove.from].querySelector('.disks-container');
+      const toContainer = towersElements[lastMove.to].querySelector('.disks-container');
+      const diskElement = toContainer.lastChild;
+
+      toContainer.removeChild(diskElement);
+      fromContainer.appendChild(diskElement);
+
+      moveCount--;
+      movesElement.textContent = moveCount;
+      if (moveHistory.length === 0) undoBtn.disabled = true;
+      
+      // If undoing from a win state
+      if (towers[2].length < diskCount && !gameActive) {
+          gameActive = true;
+          messageElement.textContent = '';
+          messageElement.className = 'message';
+          hintBtn.disabled = false;
+          solveBtn.disabled = false;
+      }
+    }
+
+    function generateMoves(n, from, to, aux) {
+      if (n === 0) return;
+      generateMoves(n - 1, from, aux, to);
+      solveMoves.push({from: from, to: to});
+      generateMoves(n - 1, aux, to, from);
+    }
+
+    function solvePuzzle() {
+      if (solving) return;
+      solving = true;
+      hintBtn.disabled = true;
+      solveBtn.disabled = true;
+      undoBtn.disabled = true;
+      resetBtn.disabled = true;
+
+      initGame();
+      solveMoves = [];
+      generateMoves(diskCount, 0, 2, 1);
+
+      let i = 0;
+      function animate() {
+        if (i < solveMoves.length) {
+          const { from, to } = solveMoves[i];
+          
+          const fromContainer = towersElements[from].querySelector('.disks-container');
+          const toContainer = towersElements[to].querySelector('.disks-container');
+          
+          const diskElement = fromContainer.lastChild;
+          if (diskElement) {
+              fromContainer.removeChild(diskElement);
+              toContainer.appendChild(diskElement);
+              moveCount++;
+              movesElement.textContent = moveCount;
+              checkWin();
+          }
+
+          i++;
+          setTimeout(animate, 500);
+        } else {
+          solving = false;
+          resetBtn.disabled = false;
+        }
+      }
+      setTimeout(animate, 800);
+    }
+
+    // Event listeners
+    towersElements.forEach((tower, index) => {
+      tower.addEventListener('click', () => selectTower(index));
+    });
+
+    startBtn.addEventListener('click', initGame);
+    hintBtn.addEventListener('click', provideHint);
+    undoBtn.addEventListener('click', undoMove);
+    resetBtn.addEventListener('click', initGame);
+    solveBtn.addEventListener('click', solvePuzzle);
+
+    window.addEventListener('load', initGame);
+  </script>
+</body>
+</html>

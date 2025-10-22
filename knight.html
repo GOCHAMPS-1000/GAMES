@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knight Moves Grid</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            margin: 32px 0;
+            width: 100vw;
+            max-width: 950px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            background: rgba(0,0,0,0.78);
+            color: #fff;
+            border-radius: 18px;
+            padding: 22px 2vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        h1 {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 4px;
+            background: linear-gradient(to right, #fdbb2d, #b21f1f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .game-info {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            background: rgba(255,255,255,0.09);
+            padding: 13px;
+            border-radius: 9px;
+        }
+        .controls {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 18px;
+            background: rgba(255,255,255,0.10);
+            padding: 14px;
+            border-radius: 9px;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 132px;
+        }
+        select, input, button {
+            padding: 7px 10px;
+            border-radius: 5px;
+            border: none;
+            color: #fff;
+            background: #334357;
+            font-size: 1rem;
+        }
+        button {
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+        }
+        button:hover {
+            background: #44556e;
+            transform: translateY(-2px);
+        }
+        button:active {
+            background: #334357;
+            transform: translateY(0);
+        }
+        .game-board-wrapper {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .game-board {
+            display: grid;
+            background: #223244;
+            gap: 3px;
+            padding: 12px;
+            border-radius: 11px;
+            max-width: 98vw;
+            min-width: 220px;
+            box-sizing: border-box;
+        }
+        .cell {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            min-height: 44px;
+            background: #ecf0f1;
+            color: #2c3e50;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.15rem;
+            border-radius: 6px;
+            cursor: pointer;
+            user-select: none;
+            transition: box-shadow 0.15s, background 0.28s;
+        }
+        .cell img.knight-img {
+            width: 32px;
+            height: 32px;
+            pointer-events: none;
+            filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.23));
+        }
+        .cell.target {
+            background: #19c97c;
+            color: white;
+        }
+        .cell.current {
+            background: #f39c12;
+            color: white;
+            box-shadow: 0 3px 12px #f39c12a1;
+        }
+        .cell.visited {
+            background: #3498db;
+            color: white;
+        }
+        .cell.possible-move {
+            background: #9b59b6;
+            color: white;
+        }
+        .cell.answer-path {
+            background: #ffe18f;
+        }
+        .cell.start {
+            background: #e74c3c;
+            color: white;
+        }
+        .cell.goal-label {
+            font-size: 0.85em;
+            color: #223244;
+            font-weight: bold;
+        }
+        .moves-counter {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        .message {
+            min-height: 32px;
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: bold;
+            padding: 10px;
+            margin-top: 13px;
+            border-radius: 9px;
+            display: none;
+        }
+        .passed {
+            background-color: rgba(39, 231, 113, 0.20);
+            color: #2ecc71;
+            display: block;
+        }
+        .failed {
+            background-color: rgba(231, 76, 60, 0.23);
+            color: #e74c3c;
+            display: block;
+        }
+        .shown {
+            display: block;
+        }
+        .instructions {
+            width: 100%;
+            margin-top: 18px;
+            background: rgba(255,255,255,0.10);
+            padding: 14px;
+            border-radius: 9px;
+        }
+        .instructions h2 {
+            margin-bottom: 8px;
+            color: #fdbb2d;
+            font-size: 17px;
+        }
+        .instructions p {
+            margin-bottom: 7px;
+            line-height: 1.5;
+        }
+        @media (max-width: 900px) {
+            .container { max-width: 99vw; padding: 2vw 1vw }
+        }
+        @media (max-width: 750px) {
+            .cell { width: 9vw; min-width: 28px; min-height: 28px; height: 9vw; }
+            .game-board { padding: 5px }
+            .game-board-wrapper { min-width: unset; }
+        }
+        @media (max-width: 500px) {
+            .cell { font-size: 0.9rem; }
+            .controls, .game-info, .instructions { flex-direction: column; gap: 6px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Knight Moves Grid</h1>
+            <p>Guide the knight to the top-left corner using the shortest path.</p>
+        </header>
+
+        <div class="game-info">
+            <div class="moves-counter">Moves: <span id="moves">0</span></div>
+            <div>Minimum Possible Moves: <span id="min-moves">0</span></div>
+        </div>
+        <div class="controls">
+            <div class="control-group">
+                <label for="board-size">Board Size</label>
+                <select id="board-size">
+                    <option value="4">4x4</option>
+                    <option value="5">5x5</option>
+                    <option value="6" selected>6x6</option>
+                    <option value="7">7x7</option>
+                    <option value="8">8x8</option>
+                    <option value="9">9x9</option>
+                    <option value="10">10x10</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="start-row">Start Row (1-<span id="max-row">6</span>)</label>
+                <input type="number" id="start-row" min="1" max="6" value="4">
+            </div>
+            <div class="control-group">
+                <label for="start-col">Start Col (1-<span id="max-col">6</span>)</label>
+                <input type="number" id="start-col" min="1" max="6" value="4">
+            </div>
+            <div class="control-group">
+                <label>Actions</label>
+                <div style="display:flex;gap:9px;">
+                    <button id="new-game">New Game</button>
+                    <button id="undo">Undo</button>
+                    <button id="answer">Show Answer</button>
+                </div>
+            </div>
+        </div>
+        <div class="game-board-wrapper"><div class="game-board" id="board"></div></div>
+        <div class="message" id="message"></div>
+        <div class="instructions">
+            <h2>How to Play</h2>
+            <p>1. Move the knight (horse icon) to the green "Goal" at top-left in the minimum number of moves.</p>
+            <p>2. The knight moves in an L-shape (like chess): two in one direction, then one perpendicular.</p>
+            <p>3. Click a purple square to make a move. "Undo" to backtrack.</p>
+            <p>4. "Show Answer" reveals the shortest path from your current position!</p>
+        </div>
+    </div>
+    <script>
+        // IMAGE AS KNIGHT
+        const knightImgHTML = `<img src="knight.jpg" alt="Knight" class="knight-img" />`;
+
+        // DOM elements
+        const boardElement = document.getElementById('board');
+        const movesElement = document.getElementById('moves');
+        const minMovesElement = document.getElementById('min-moves');
+        const boardSizeSelect = document.getElementById('board-size');
+        const startRowInput = document.getElementById('start-row');
+        const startColInput = document.getElementById('start-col');
+        const maxRowSpan = document.getElementById('max-row');
+        const maxColSpan = document.getElementById('max-col');
+        const newGameButton = document.getElementById('new-game');
+        const undoButton = document.getElementById('undo');
+        const answerButton = document.getElementById('answer');
+        const messageElement = document.getElementById('message');
+
+        // Game state
+        let boardSize = 6,
+            startRow = 4,
+            startCol = 4,
+            currentRow = 4,
+            currentCol = 4,
+            moves = 0,
+            moveHistory = [],
+            gameActive = true,
+            answerPath = null;
+
+        // Initialize the game
+        function initGame() {
+            boardSize = parseInt(boardSizeSelect.value);
+            startRow = Math.max(1, Math.min(boardSize, parseInt(startRowInput.value) || 1));
+            startCol = Math.max(1, Math.min(boardSize, parseInt(startColInput.value) || 1));
+            startRowInput.value = startRow;
+            startColInput.value = startCol;
+            startRowInput.max = boardSize;
+            startColInput.max = boardSize;
+            maxRowSpan.textContent = boardSize;
+            maxColSpan.textContent = boardSize;
+
+            currentRow = startRow;
+            currentCol = startCol;
+            moves = 0;
+            moveHistory = [];
+            gameActive = true;
+            answerPath = null;
+
+            movesElement.textContent = moves;
+            messageElement.className = 'message';
+            messageElement.textContent = '';
+
+            // Minimum moves calculation
+            const minMoves = computeShortestPath(startRow-1, startCol-1, boardSize).length-1;
+            minMovesElement.textContent = minMoves;
+
+            renderBoard();
+        }
+
+        // Board rendering
+        function renderBoard() {
+            boardElement.innerHTML = '';
+            boardElement.style.gridTemplateColumns = `repeat(${boardSize}, 1fr)`;
+            const visitedSet = new Set(moveHistory.map(m=>`${m.row},${m.col}`));
+            for (let row = 0; row < boardSize; row++) {
+                for (let col = 0; col < boardSize; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+
+                    // Target cell
+                    if (row === 0 && col === 0) {
+                        cell.classList.add('target');
+                        cell.innerHTML = '<span class="goal-label">Goal</span>';
+                    }
+
+                    // Path highlight
+                    if (answerPath && answerPath.some(v => v[0] === row && v[1] === col)) {
+                        cell.classList.add('answer-path');
+                        if (row===0 && col===0) cell.innerHTML = '<span class="goal-label">Goal</span>';
+                        else if (!(row===currentRow-1 && col===currentCol-1)) cell.textContent = '';
+                    }
+
+                    // Knight
+                    if (row === currentRow-1 && col === currentCol-1) {
+                        cell.classList.add('current');
+                        cell.innerHTML = knightImgHTML;
+                    }
+
+                    // Visited (not starting cell)
+                    if (visitedSet.has(`${row},${col}`) && !(row === startRow-1 && col === startCol-1) && !(row === currentRow-1 && col === currentCol-1)) {
+                        cell.classList.add('visited');
+                    }
+
+                    // Start
+                    if (row===startRow-1 && col===startCol-1) {
+                        cell.classList.add('start');
+                        // Don't text, let knight image show if here!
+                    }
+
+                    // Possible moves
+                    if (isValidMove(currentRow-1, currentCol-1, row, col) && gameActive && !(row === currentRow-1 && col === currentCol-1)) {
+                        cell.classList.add('possible-move');
+                        cell.addEventListener('click', () => moveKnight(row, col));
+                    }
+
+                    boardElement.appendChild(cell);
+                }
+            }
+        }
+
+        // Valid knight move
+        function isValidMove(fr, fc, tr, tc) {
+            const dr = Math.abs(fr-tr), dc = Math.abs(fc-tc);
+            return (dr===2 && dc===1) || (dr===1 && dc===2);
+        }
+
+        // Move the knight
+        function moveKnight(row, col) {
+            if (!gameActive) return;
+            moveHistory.push({row: currentRow-1, col: currentCol-1});
+            currentRow = row + 1;
+            currentCol = col + 1;
+            moves++;
+            movesElement.textContent = moves;
+            answerPath = null;
+
+            // If goal
+            if (row===0 && col===0) {
+                const minMoves = parseInt(minMovesElement.textContent);
+                if (moves === minMoves) {
+                    messageElement.textContent = 'PASSED - You found the shortest path!';
+                    messageElement.className = 'message passed';
+                } else {
+                    messageElement.textContent = 'PASSED - You reached the goal, but not in the minimum moves.';
+                    messageElement.className = 'message passed';
+                }
+                messageElement.classList.add('shown');
+                gameActive = false;
+            }
+            renderBoard();
+        }
+
+        // Undo
+        function undoMove() {
+            if (moveHistory.length===0 || !gameActive) return;
+            const last = moveHistory.pop();
+            currentRow = last.row+1;
+            currentCol = last.col+1;
+            moves = Math.max(0, moves-1);
+            movesElement.textContent = moves;
+            answerPath = null;
+            renderBoard();
+        }
+
+        // BFS for shortest path (returns cell array)
+        function computeShortestPath(sRow, sCol, N) {
+            const queue = [[sRow, sCol]];
+            const parent = {};
+            const visited = Array.from({length:N},()=>Array(N).fill(false));
+            visited[sRow][sCol]=true;
+            parent[`${sRow},${sCol}`]=null;
+            const movesArr = [
+                [2, 1], [2,-1], [-2,1], [-2,-1],
+                [1,2], [1,-2], [-1,2], [-1,-2]
+            ];
+            while (queue.length) {
+                let [r,c]=queue.shift();
+                if (r===0 && c===0) break;
+                for (const [dr,dc] of movesArr) {
+                    let nr=r+dr,nc=c+dc;
+                    if (nr>=0&&nr<N&&nc>=0&&nc<N&&!visited[nr][nc]) {
+                        visited[nr][nc]=true;
+                        parent[`${nr},${nc}`]=[r,c];
+                        queue.push([nr,nc]);
+                    }
+                }
+            }
+            // reconstruct
+            if (!visited[0][0]) return [];
+            let path=[], cur=[0,0];
+            while(cur){
+                path.push(cur);
+                cur = parent[`${cur[0]},${cur[1]}`];
+            }
+            path.reverse();
+            return path;
+        }
+
+        // Show answer
+        function showAnswerPath() {
+            if (!gameActive) return;
+            answerPath = computeShortestPath(currentRow-1, currentCol-1, boardSize);
+            if (!answerPath.length) {
+                messageElement.textContent = "No path available.";
+                messageElement.className = "message failed shown";
+            } else {
+                messageElement.textContent = "Shortest path highlighted!";
+                messageElement.className = "message shown";
+            }
+            renderBoard();
+        }
+
+        // Event binding
+        boardSizeSelect.addEventListener('change', initGame);
+        startRowInput.addEventListener('change', initGame);
+        startColInput.addEventListener('change', initGame);
+        newGameButton.addEventListener('click', initGame);
+        undoButton.addEventListener('click', undoMove);
+        answerButton.addEventListener('click', showAnswerPath);
+
+        window.addEventListener('resize', ()=>{ renderBoard(); }); // for fit
+        window.addEventListener('DOMContentLoaded', () => { initGame(); });
+    </script>
+</body>
+</html>

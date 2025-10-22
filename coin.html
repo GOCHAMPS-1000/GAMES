@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coin Piles Challenge</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 800px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+        }
+        
+        .game-description {
+            color: #34495e;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .game-setup {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .pile-input {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        input {
+            width: 100px;
+            padding: 10px;
+            font-size: 1.2rem;
+            text-align: center;
+            border: 2px solid #3498db;
+            border-radius: 5px;
+            margin-top: 5px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            margin: 10px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .primary-btn {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+        }
+        
+        .primary-btn:hover {
+            background: linear-gradient(to right, #2980b9, #3498db);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .action-btn {
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+        }
+        
+        .action-btn:hover {
+            background: linear-gradient(to right, #27ae60, #2ecc71);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .danger-btn {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .danger-btn:hover {
+            background: linear-gradient(to right, #c0392b, #e74c3c);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .game-area {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .pile {
+            width: 200px;
+            height: 250px;
+            background: linear-gradient(to bottom, #f39c12, #e67e22);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin: 15px;
+        }
+        
+        .pile-label {
+            position: absolute;
+            top: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+        
+        .coins {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-end;
+            flex-grow: 1;
+            width: 100%;
+        }
+        
+        .coin {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #ffd700, #daa520);
+            border-radius: 50%;
+            margin: 3px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #8b4513;
+            font-weight: bold;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .move-history {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            text-align: left;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .move-history h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .passed {
+            background-color: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        
+        .failed {
+            background-color: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+        
+        .hint {
+            background-color: #fff3cd;
+            color: #856404;
+            display: block;
+        }
+        
+        .history-item {
+            padding: 8px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        @media (max-width: 600px) {
+            .game-area {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .pile {
+                width: 150px;
+                height: 200px;
+            }
+            
+            button {
+                padding: 10px 15px;
+                margin: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Coin Piles Challenge</h1>
+        
+        <div class="game-description">
+            <p>Your task is to empty both coin piles. On each move, you can either:</p>
+            <p>• Remove 1 coin from the left pile and 2 coins from the right pile, OR</p>
+            <p>• Remove 2 coins from the left pile and 1 coin from the right pile</p>
+        </div>
+        
+        <div class="game-setup">
+            <div class="pile-input">
+                <label for="left-pile">Left Pile Coins:</label>
+                <input type="number" id="left-pile" min="0" max="30" value="5">
+            </div>
+            
+            <div class="pile-input">
+                <label for="right-pile">Right Pile Coins:</label>
+                <input type="number" id="right-pile" min="0" max="30" value="8">
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="primary-btn" onclick="startGame()">Start Game</button>
+            <button class="primary-btn" onclick="randomizePiles()">Randomize</button>
+        </div>
+        
+        <div class="game-area">
+            <div class="pile">
+                <div class="pile-label">Left Pile</div>
+                <div class="coins" id="left-pile-coins"></div>
+            </div>
+            
+            <div class="pile">
+                <div class="pile-label">Right Pile</div>
+                <div class="coins" id="right-pile-coins"></div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="action-btn" onclick="makeMove(1)">Remove 1 Left, 2 Right</button>
+            <button class="action-btn" onclick="makeMove(2)">Remove 2 Left, 1 Right</button>
+            <button class="danger-btn" onclick="undoMove()">Undo Move</button>
+            <button class="danger-btn" onclick="resetGame()">Reset Game</button>
+        </div>
+        
+        <div class="controls">
+            <button class="primary-btn" onclick="showHint()">Hint</button>
+            <button class="primary-btn" onclick="showSolution()">Show Answer</button>
+        </div>
+        
+        <div class="result" id="result"></div>
+        
+        <div class="move-history">
+            <h3>Move History</h3>
+            <div id="history"></div>
+        </div>
+    </div>
+
+    <script>
+        let leftCoins = 0;
+        let rightCoins = 0;
+        let moveHistory = [];
+        let gameStarted = false;
+        
+        function startGame() {
+            leftCoins = parseInt(document.getElementById('left-pile').value);
+            rightCoins = parseInt(document.getElementById('right-pile').value);
+            
+            if (isNaN(leftCoins) || isNaN(rightCoins) || leftCoins < 0 || rightCoins < 0 || leftCoins > 30 || rightCoins > 30) {
+                alert('Please enter valid numbers between 0 and 30 for both piles.');
+                return;
+            }
+            
+            gameStarted = true;
+            moveHistory = [];
+            updateCoinsDisplay();
+            document.getElementById('result').className = 'result';
+            document.getElementById('history').innerHTML = '';
+        }
+        
+        function randomizePiles() {
+            document.getElementById('left-pile').value = Math.floor(Math.random() * 31);
+            document.getElementById('right-pile').value = Math.floor(Math.random() * 31);
+            startGame();
+        }
+        
+        function updateCoinsDisplay() {
+            const leftContainer = document.getElementById('left-pile-coins');
+            const rightContainer = document.getElementById('right-pile-coins');
+            
+            leftContainer.innerHTML = '';
+            rightContainer.innerHTML = '';
+            
+            for (let i = 0; i < leftCoins; i++) {
+                const coin = document.createElement('div');
+                coin.className = 'coin';
+                leftContainer.appendChild(coin);
+            }
+            
+            for (let i = 0; i < rightCoins; i++) {
+                const coin = document.createElement('div');
+                coin.className = 'coin';
+                rightContainer.appendChild(coin);
+            }
+            
+            document.getElementById('left-pile').value = leftCoins;
+            document.getElementById('right-pile').value = rightCoins;
+        }
+        
+        function makeMove(moveType) {
+            if (!gameStarted) {
+                alert('Please start the game first.');
+                return;
+            }
+            
+            const prevLeft = leftCoins;
+            const prevRight = rightCoins;
+            
+            if (moveType === 1) {
+                if (leftCoins >= 1 && rightCoins >= 2) {
+                    leftCoins -= 1;
+                    rightCoins -= 2;
+                    moveHistory.push({left: prevLeft, right: prevRight, move: '1 left, 2 right'});
+                    updateHistory();
+                } else {
+                    alert('Invalid move! Not enough coins for this operation.');
+                    return;
+                }
+            } else if (moveType === 2) {
+                if (leftCoins >= 2 && rightCoins >= 1) {
+                    leftCoins -= 2;
+                    rightCoins -= 1;
+                    moveHistory.push({left: prevLeft, right: prevRight, move: '2 left, 1 right'});
+                    updateHistory();
+                } else {
+                    alert('Invalid move! Not enough coins for this operation.');
+                    return;
+                }
+            }
+            
+            updateCoinsDisplay();
+            checkGameState();
+        }
+        
+        function undoMove() {
+            if (moveHistory.length === 0) {
+                alert('No moves to undo.');
+                return;
+            }
+            
+            const lastMove = moveHistory.pop();
+            leftCoins = lastMove.left;
+            rightCoins = lastMove.right;
+            
+            updateCoinsDisplay();
+            updateHistory();
+            document.getElementById('result').className = 'result';
+        }
+        
+        function resetGame() {
+            if (moveHistory.length > 0) {
+                const firstMove = moveHistory[0];
+                leftCoins = firstMove.left;
+                rightCoins = firstMove.right;
+                moveHistory = [];
+                
+                updateCoinsDisplay();
+                updateHistory();
+                document.getElementById('result').className = 'result';
+            }
+        }
+        
+        function updateHistory() {
+            const historyElement = document.getElementById('history');
+            historyElement.innerHTML = '';
+            
+            moveHistory.forEach((move, index) => {
+                const moveElement = document.createElement('div');
+                moveElement.className = 'history-item';
+                moveElement.textContent = `Move ${index + 1}: ${move.move} (${move.left}, ${move.right} → ${move.move === '1 left, 2 right' ? (move.left - 1) : (move.left - 2)}, ${move.move === '1 left, 2 right' ? (move.right - 2) : (move.right - 1)})`;
+                historyElement.appendChild(moveElement);
+            });
+            
+            if (moveHistory.length === 0) {
+                historyElement.innerHTML = '<div class="history-item">No moves yet</div>';
+            }
+        }
+        
+        function checkGameState() {
+            const resultElement = document.getElementById('result');
+            
+            if (leftCoins === 0 && rightCoins === 0) {
+                resultElement.textContent = 'PASSED';
+                resultElement.className = 'result passed';
+            } else if (
+                (leftCoins < 1 || rightCoins < 2) && 
+                (leftCoins < 2 || rightCoins < 1)
+            ) {
+                resultElement.textContent = 'FAILED';
+                resultElement.className = 'result failed';
+            }
+        }
+        
+        function showHint() {
+            const resultElement = document.getElementById('result');
+            
+            // Simple hint logic - check if the total is divisible by 3
+            const totalCoins = leftCoins + rightCoins;
+            
+            if (totalCoins % 3 === 0 && Math.max(leftCoins, rightCoins) <= 2 * Math.min(leftCoins, rightCoins)) {
+                resultElement.textContent = 'Hint: It is possible to empty both piles. Try to keep the piles balanced.';
+            } else {
+                resultElement.textContent = 'Hint: It may not be possible to empty both piles with these moves.';
+            }
+            
+            resultElement.className = 'result hint';
+        }
+        
+        function showSolution() {
+            const resultElement = document.getElementById('result');
+            
+            // Check if solution is possible mathematically
+            if ((leftCoins + rightCoins) % 3 !== 0 || Math.max(leftCoins, rightCoins) > 2 * Math.min(leftCoins, rightCoins)) {
+                resultElement.textContent = 'NOT POSSIBLE';
+                resultElement.className = 'result failed';
+                return;
+            }
+            
+            // Calculate solution steps
+            let tempLeft = leftCoins;
+            let tempRight = rightCoins;
+            const solutionSteps = [];
+            
+            while (tempLeft > 0 || tempRight > 0) {
+                if (tempLeft >= tempRight) {
+                    tempLeft -= 2;
+                    tempRight -= 1;
+                    solutionSteps.push('Remove 2 from left, 1 from right');
+                } else {
+                    tempLeft -= 1;
+                    tempRight -= 2;
+                    solutionSteps.push('Remove 1 from left, 2 from right');
+                }
+            }
+            
+            resultElement.innerHTML = '<strong>Solution Steps:</strong><br>' + solutionSteps.join('<br>');
+            resultElement.className = 'result passed';
+        }
+        
+        // Initialize the game on page load
+        window.onload = function() {
+            startGame();
+        };
+    </script>
+</body>
+</html>
